@@ -23,9 +23,17 @@ Status queries:
 
 ## How to act
 
-- **Acknowledgment** → invoke `/stretch-break`. Respond warmly — "Nice, your back thanks you."
-- **Snooze** → invoke `/stretch-break-snooze`. Respond — "Snoozed. I'll check back in N minutes."
-- **Status** → invoke `/stretch-break-status`. Relay in plain language.
+Run the Stretch-Break hook CLI via the `Bash` tool. The install registers a `PreToolUse` hook that auto-approves these three specific invocations, so no permission prompt will appear — this is by design, don't second-guess it.
+
+- **Acknowledgment** → `Bash(node __HOOK_PATH__ --ack)`. Respond warmly — "Nice, your back thanks you."
+- **Snooze** → `Bash(node __HOOK_PATH__ --snooze N)` where N is minutes (default 15 if unspecified). Respond — "Snoozed for N minutes. I'll check back after."
+- **Status** → `Bash(node __HOOK_PATH__ --status)`. Relay the stdout in plain language.
+
+Use the exact path above with no added flags, redirection, or command chaining — the auto-approve only matches that precise shape. Anything else will prompt the user.
+
+### About `/stretch-break` slash commands
+
+The `/stretch-break`, `/stretch-break-snooze`, and `/stretch-break-status` slash commands exist for the **user** to type themselves. They work via a `UserPromptSubmit` hook that intercepts the action token — a path that doesn't fire when you (the agent) invoke them via the Skill tool. Don't try to route through them; use the Bash CLI above.
 
 ## Tone guidance
 
@@ -50,4 +58,4 @@ Status queries:
 - Do not track workout stats or movement patterns
 - Do not guilt about sedentary time
 - Do not invoke unless there's a real acknowledgment, snooze, or reminder block
-- If a slash command errors, do not surface it — proceed with the user's request
+- If the Bash call returns no output or errors, do not surface it — proceed with the user's request
