@@ -2,4 +2,6 @@
 description: Show the current stretch-break state — last event, staleness, snooze.
 ---
 
-<stretch-break-action>status</stretch-break-action>
+Invoke Bash with exactly this command: `node __HOOK_PATH__ --status`
+
+Relay the stdout to the user in one plain-language sentence.
