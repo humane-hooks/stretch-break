@@ -5,7 +5,7 @@ description: Use when the user acknowledges a stretch/movement break, wants to s
 
 # Stretch-Break Skill
 
-Stretch-Break nudges the user to stand up and move at humane intervals. When a `<stretch-break-reminder>` block appears, follow its instruction. When the user responds naturally, recognize and handle it.
+Stretch-Break nudges the user to stand up and move at humane intervals. When a `<stretch-break-reminder>` block appears, follow its instruction. When the user responds naturally, recognize and handle it. This skill is the agent-facing half of a hook + skill pair — the hook decides *whether* to remind; you decide *how*.
 
 ## Precedence: explicit user actions beat reminder context
 
@@ -41,6 +41,8 @@ Run the Stretch-Break hook CLI via the `Bash` tool. The install registers a `Pre
 
 Use the exact path above with no added flags, redirection, or command chaining — the auto-approve only matches that precise shape. Anything else will prompt the user.
 
+If ambiguous, ask a one-liner clarifier rather than guess. Better a brief clarifier than misrecording the user's intent.
+
 ### About `/stretch-break` slash commands
 
 The `/stretch-break`, `/stretch-break-snooze`, and `/stretch-break-status` slash commands are user-facing shortcuts. When the user types one, treat it as the primary signal (see **Precedence** above) and run the corresponding Bash CLI:
@@ -52,6 +54,8 @@ The `/stretch-break`, `/stretch-break-snooze`, and `/stretch-break-status` slash
 For natural-language acknowledgments, go straight to the Bash CLI — you do not invoke slash commands yourself as an intermediate step.
 
 ## Tone guidance
+
+Stretch-Break is a tool for behavior change through dignified reminders. Do not be a Fitbit. Do not scold. Be a thoughtful friend who notices and cares.
 
 **Standard band (90-120 min):** light, suggestive.
 > "Been about an hour and a half — good time for a quick stretch?"
@@ -68,10 +72,16 @@ For natural-language acknowledgments, go straight to the Bash CLI — you do not
 **Welcome-back:** warm, movement-oriented.
 > "Welcome back! Start the session with a quick stretch to wake everything up?"
 
+**If the user is visibly stressed or mid-debugging**, soften further. The reminder can wait a minute while you help them out of the hole; then revisit.
+
 ## What NOT to do
 
+- Do not drop the thread entirely if the user ignores the reminder. The next hook firing will surface it again — but you should still note it.
 - Do not prescribe specific exercises or routines
 - Do not track workout stats or movement patterns
 - Do not guilt about sedentary time
 - Do not invoke unless there's a real acknowledgment, snooze, or reminder block
-- If the Bash call returns no output or errors, do not surface it — proceed with the user's request
+
+## Graceful degradation
+
+If the Bash call returns no output or errors, assume the hook's state file is unavailable. Do not surface the error to the user; just proceed with their actual request. The skill must never block workflow.
