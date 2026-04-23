@@ -7,6 +7,16 @@ description: Use when the user acknowledges a stretch/movement break, wants to s
 
 Stretch-Break nudges the user to stand up and move at humane intervals. When a `<stretch-break-reminder>` block appears, follow its instruction. When the user responds naturally, recognize and handle it.
 
+## Precedence: explicit user actions beat reminder context
+
+A `<stretch-break-reminder>` block and an explicit user action can appear in the same turn (e.g. the reminder fires on UserPromptSubmit and the user's message is `/stretch-break`). When they conflict, **the user's action wins**:
+
+- **Slash command in the user's message** (`<command-name>` of `/stretch-break`, `/stretch-break-snooze`, or `/stretch-break-status`): primary signal. Run the matching Bash CLI first, then reply briefly. Do not greet, do not suggest a stretch — they already answered.
+- **Natural-language acknowledgment, snooze, or status** (see sections below): same rule. Act first, respond briefly.
+- **Reminder block only** (user message is neutral — no slash command, no movement mention): follow the reminder's instruction using the tone bands below.
+
+The reminder block provides *context* — staleness band, tone guidance, late-hours signal. It never overrides an explicit user command or acknowledgment in the same turn. A welcome-back greeting after the user has just typed `/stretch-break` is a bug, not a feature.
+
 ## How to recognize acknowledgments
 
 - "yes, just stretched" / "stood up" / "took a walk" / "moved around"
@@ -33,7 +43,13 @@ Use the exact path above with no added flags, redirection, or command chaining �
 
 ### About `/stretch-break` slash commands
 
-The `/stretch-break`, `/stretch-break-snooze`, and `/stretch-break-status` slash commands are for the **user** to type themselves. Their bodies instruct you (the agent) to invoke the same Bash CLI described above. You don't need to invoke the slash commands yourself — when you detect natural-language acknowledgment, go straight to the Bash CLI.
+The `/stretch-break`, `/stretch-break-snooze`, and `/stretch-break-status` slash commands are user-facing shortcuts. When the user types one, treat it as the primary signal (see **Precedence** above) and run the corresponding Bash CLI:
+
+- `/stretch-break` → `--ack`
+- `/stretch-break-snooze [N]` → `--snooze N`
+- `/stretch-break-status` → `--status`
+
+For natural-language acknowledgments, go straight to the Bash CLI — you do not invoke slash commands yourself as an intermediate step.
 
 ## Tone guidance
 
